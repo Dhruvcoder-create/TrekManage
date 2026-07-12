@@ -1,7 +1,9 @@
+{# Master bookings manager page providing administrators with a read-only list view of all user booking histories #}
 {% extends "base.html" %}
 {% block title %}All Bookings{% endblock %}
 {% block content %}
 
+{# Header section displaying page title and informational metadata context for the booking ledger #}
 <div class="page-header">
     <div class="container">
         <h2>All Bookings</h2>
@@ -11,6 +13,7 @@
 
 <div class="container">
     <div class="table-card">
+        {# Render the HTML table of all user bookings if database query returns non-empty results #}
         {% if bookings %}
         <div class="table-responsive">
             <table class="table align-middle mb-0">
@@ -26,6 +29,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                {# Iterate over the query results list to generate records showing user-to-trek relationships and booking status #}
                 {% for b in bookings %}
                 <tr>
                     <td class="text-muted small">{{ b.id }}</td>
@@ -53,6 +57,7 @@
                 </tbody>
             </table>
         </div>
+        {# Alternative container layout displayed dynamically when no booking records are present in the system #}
         {% else %}
         <div class="empty-state">
             <h6>No bookings yet</h6>

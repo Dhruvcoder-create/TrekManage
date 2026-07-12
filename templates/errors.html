@@ -1,19 +1,25 @@
+{# Generic error template showing context-specific messages matching the HTTP exception status codes sent by handlers #}
 {% extends "base.html" %}
 {% block title %}{{ code }} Error{% endblock %}
 {% block content %}
 
 <div class="error-page">
     <div class="error-content text-center">
+        {# Display the HTTP status code code variable passed dynamically from Flask errorhandler function #}
         <div class="error-code">{{ code }}</div>
+        {# Conditional logic selecting a corresponding status emoji based on code parameter values #}
         <div class="error-icon">
             {% if code == 404 %}⛺{% elif code == 403 %}🔒{% else %}⚠️{% endif %}
         </div>
+        {# Render context-specific error text titles corresponding to client-side or server-side failure types #}
         <h2 class="mb-2">
             {% if code == 404 %}Page Not Found
             {% elif code == 403 %}Access Denied
             {% else %}Server Error{% endif %}
         </h2>
+        {# Render error message string passed dynamically from backend handlers for client-side explanation #}
         <p class="text-muted mb-4">{{ message }}</p>
+        {# Provide navigation paths allowing users to step back in history or redirect to base landing index #}
         <div class="d-flex justify-content-center gap-2 flex-wrap">
             <a href="javascript:history.back()" class="btn btn-outline-brand">
                 Go Back

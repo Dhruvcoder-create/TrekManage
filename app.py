@@ -8,25 +8,35 @@ from flask_login import (
 
 from models import db, User, Trek, Booking
 
+# Determine the root directory of the project to locate the database file dynamically
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
+# Initialize the Flask web application and configure settings like database URI and secret keys
 app = Flask(__name__)
+
+# Configure Flask secret key to secure user sessions and encrypt cookies against tampering
 app.config["SECRET_KEY"] = "trekking-management-secret-key-change-in-prod"
+
+# Set SQLite database file path and disable modification tracking to reduce application overhead
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(BASE_DIR, "trekking.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Connect the database handle to the Flask application context using lazy initialization
 db.init_app(app)
 
+# Initialize Flask-Login manager and set login view redirection parameters for unauthorized access
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "warning"
 
+# Callback function that loads a user object from the database by ID during session validation
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
+# Helper function converting frontend HTML date strings into Python date objects for database compatibility
 def parse_date(value):
     if not value:
         return None
@@ -35,11 +45,13 @@ def parse_date(value):
     except ValueError:
         return None
 
-# homepage route
+# Render homepage showing a list of open treks or redirect authenticated users to their dashboards
 @app.route("/")
 def index():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard_router"))
+    
+    # Retrieve up to 6 treks with status 'Open' ordered by start date to display on the landing page
     open_treks = (
         Trek.query.filter_by(status="Open")
         .order_by(Trek.start_date.asc())
@@ -48,7 +60,7 @@ def index():
     )
     return render_template("index.html", open_treks=open_treks)
 
-# redirect to appropriate dashboard based on user role
+# Route dispatcher directing authenticated users to admin, staff, or trekker dashboards based on user role
 @app.route("/dashboard")
 @login_required
 def dashboard_router():
@@ -58,7 +70,7 @@ def dashboard_router():
         return redirect(url_for("staff_dashboard"))
     return redirect(url_for("user_dashboard"))
 
-# user/staff registration
+# Handle registration requests, validate form inputs for duplicate credentials, and save new user profiles
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -76,6 +88,7 @@ def register():
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
 
+        # Form validations: reject duplicate usernames, duplicate emails, and password mismatches
         errors = []
         if not name or not username or not email or not password:
             errors.append("Please fill in all required fields.")
@@ -91,6 +104,7 @@ def register():
                 flash(e, "danger")
             return render_template("register.html", form=request.form)
 
+        # Initialize user model and save (staff registrations start unapproved, while users are auto-approved)
         new_user = User(
             name=name,
             username=username,
@@ -115,7 +129,7 @@ def register():
 
     return render_template("register.html", form={})
 
-# user login route
+# Verify user login credentials, check blacklist status, and authenticate the session using login_user
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -126,6 +140,7 @@ def login():
         password = request.form.get("password", "")
         user = User.query.filter_by(username=username).first()
 
+        # Reject login if username does not exist or password verification check fails
         if user is None or not user.check_password(password):
             flash("Invalid username or password.", "danger")
             return render_template("login.html")
@@ -138,13 +153,14 @@ def login():
             flash("Your staff account is still awaiting admin approval.", "warning")
             return render_template("login.html")
 
+        # Establish user login session and store authentication cookies
         login_user(user)
         flash(f"Welcome back, {user.name}!", "success")
         return redirect(url_for("dashboard_router"))
 
     return render_template("login.html")
 
-# logout route
+# Terminate the authenticated user session using logout_user and clear session cookies
 @app.route("/logout")
 @login_required
 def logout():
@@ -152,7 +168,7 @@ def logout():
     flash("You have been logged out.", "info")
     return redirect(url_for("index"))
 
-# admin home
+# Admin dashboard summarizing trek statistics, guide statuses, and the five most recent system bookings
 @app.route("/admin/dashboard")
 @login_required
 def admin_dashboard():
@@ -167,10 +183,11 @@ def admin_dashboard():
         "pending_staff": User.query.filter_by(role="staff", is_approved=False, is_blacklisted=False).count(),
         "open_treks": Trek.query.filter_by(status="Open").count(),
     }
+    # Retrieve the 5 most recent bookings sorted chronologically
     recent_bookings = Booking.query.order_by(Booking.booking_date.desc()).limit(5).all()
     return render_template("admin/dashboard.html", stats=stats, recent_bookings=recent_bookings)
 
-# list treks for admin
+# Retrieve all registered treks from the database ordered by creation date for admin review
 @app.route("/admin/treks")
 @login_required
 def admin_treks():
@@ -180,7 +197,7 @@ def admin_treks():
     treks = Trek.query.order_by(Trek.created_at.desc()).all()
     return render_template("admin/treks.html", treks=treks)
 
-# create new trek
+# Form handler for creating a new trek, assigning guides, and validating input parameters
 @app.route("/admin/treks/new", methods=["GET", "POST"])
 @login_required
 def admin_trek_new():
@@ -205,6 +222,7 @@ def admin_trek_new():
             flash("Please fill in all required fields.", "danger")
             return render_template("admin/trek_form.html", trek=None, staff_list=staff_list, form=request.form)
 
+        # Create trek record; workflow status begins as Approved if staff is allocated, else Pending
         trek = Trek(
             name=name,
             location=location,
@@ -226,7 +244,7 @@ def admin_trek_new():
 
     return render_template("admin/trek_form.html", trek=None, staff_list=staff_list, form={})
 
-# edit a trek
+# Update existing trek details, adjust available booking slots dynamically, and change workflow status
 @app.route("/admin/treks/<int:trek_id>/edit", methods=["GET", "POST"])
 @login_required
 def admin_trek_edit(trek_id):
@@ -249,11 +267,13 @@ def admin_trek_edit(trek_id):
         trek.end_date = parse_date(request.form.get("end_date"))
         trek.status = request.form.get("status", trek.status)
 
+        # Recalculate remaining vacancy slots dynamically based on the updated total capacity
         if new_total is not None and new_total != trek.total_slots:
             diff = new_total - trek.total_slots
             trek.available_slots = max(0, trek.available_slots + diff)
             trek.total_slots = new_total
 
+        # Set status to Approved if staff assigned
         if staff_id and staff_id != trek.assigned_staff_id:
             trek.assigned_staff_id = staff_id
             if trek.status == "Pending":
@@ -265,7 +285,7 @@ def admin_trek_edit(trek_id):
 
     return render_template("admin/trek_form.html", trek=trek, staff_list=staff_list, form={})
 
-# delete a trek
+# Delete selected trek record and cascade deletion to remove all associated user bookings
 @app.route("/admin/treks/<int:trek_id>/delete", methods=["POST"])
 @login_required
 def admin_trek_delete(trek_id):
@@ -278,7 +298,7 @@ def admin_trek_delete(trek_id):
     flash(f"Trek '{trek.name}' has been removed.", "info")
     return redirect(url_for("admin_treks"))
 
-# list staff members
+# Roster view for admin to browse registered guide accounts and verify approval statuses
 @app.route("/admin/staff")
 @login_required
 def admin_staff():
@@ -288,7 +308,7 @@ def admin_staff():
     staff = User.query.filter_by(role="staff").order_by(User.created_at.desc()).all()
     return render_template("admin/staff.html", staff=staff)
 
-# approve staff
+# Approve staff guides to allow dashboard login and clear any existing blacklist flags
 @app.route("/admin/staff/<int:staff_id>/approve", methods=["POST"])
 @login_required
 def admin_staff_approve(staff_id):
@@ -302,7 +322,7 @@ def admin_staff_approve(staff_id):
     flash(f"{staff.name} has been approved as trek staff.", "success")
     return redirect(url_for("admin_staff"))
 
-# assign staff to trek
+# Assign staff guides to lead a trek, upgrading the trek workflow status automatically
 @app.route("/admin/staff/<int:staff_id>/assign", methods=["POST"])
 @login_required
 def admin_staff_assign(staff_id):
@@ -319,7 +339,7 @@ def admin_staff_assign(staff_id):
     flash(f"{staff.name} assigned to '{trek.name}'.", "success")
     return redirect(url_for("admin_staff"))
 
-# list users
+# List all registered user accounts with options to view their dashboard profile details
 @app.route("/admin/users")
 @login_required
 def admin_users():
@@ -329,7 +349,7 @@ def admin_users():
     users = User.query.filter_by(role="user").order_by(User.created_at.desc()).all()
     return render_template("admin/users.html", users=users)
 
-# blacklist toggle
+# Blacklist or reinstate user accounts to restrict platform access, excluding admin accounts
 @app.route("/admin/blacklist/<int:user_id>", methods=["POST"])
 @login_required
 def admin_toggle_blacklist(user_id):
@@ -337,6 +357,7 @@ def admin_toggle_blacklist(user_id):
         abort(403)
         
     person = db.get_or_404(User, user_id)
+    # Prevent self-blacklisting or blacklisting other admins
     if person.role == "admin":
         abort(403)
     person.is_blacklisted = not person.is_blacklisted
@@ -346,7 +367,7 @@ def admin_toggle_blacklist(user_id):
     referrer = request.form.get("next") or url_for("admin_dashboard")
     return redirect(referrer)
 
-# view all bookings
+# Retrieve a master ledger of all bookings logged in the system for admin auditing
 @app.route("/admin/bookings")
 @login_required
 def admin_bookings():
@@ -356,7 +377,7 @@ def admin_bookings():
     bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
     return render_template("admin/bookings.html", bookings=bookings)
 
-# search user/staff/treks
+# Perform case-insensitive search queries across users, staff guides, and trek details simultaneously
 @app.route("/admin/search")
 @login_required
 def admin_search():
@@ -367,20 +388,23 @@ def admin_search():
     users, staff, treks = [], [], []
     if query:
         like = f"%{query}%"
+        # Search registered trekkers
         users = User.query.filter(
             User.role == "user",
             db.or_(User.name.ilike(like), User.username.ilike(like), User.email.ilike(like))
         ).all()
+        # Search guides
         staff = User.query.filter(
             User.role == "staff",
             db.or_(User.name.ilike(like), User.username.ilike(like), User.email.ilike(like))
         ).all()
+        # Search trek names and locations
         treks = Trek.query.filter(
             db.or_(Trek.name.ilike(like), Trek.location.ilike(like))
         ).all()
     return render_template("admin/search.html", query=query, users=users, staff=staff, treks=treks)
 
-# staff dashboard
+# Fetch and display treks assigned to the logged-in staff guide ordered chronologically
 @app.route("/staff/dashboard")
 @login_required
 def staff_dashboard():
@@ -390,7 +414,7 @@ def staff_dashboard():
     treks = Trek.query.filter_by(assigned_staff_id=current_user.id).order_by(Trek.start_date.asc()).all()
     return render_template("staff/dashboard.html", treks=treks)
 
-# staff trek details page
+# Guide interface to manage slots, status, and list all participant bookings for a trek
 @app.route("/staff/trek/<int:trek_id>", methods=["GET", "POST"])
 @login_required
 def staff_trek_detail(trek_id):
@@ -405,6 +429,7 @@ def staff_trek_detail(trek_id):
         new_total = request.form.get("total_slots", type=int)
         new_status = request.form.get("status")
 
+        # Update available vacancy slots dynamically if total capacity limit changes
         if new_total is not None and new_total != trek.total_slots:
             diff = new_total - trek.total_slots
             trek.available_slots = max(0, trek.available_slots + diff)
@@ -420,7 +445,7 @@ def staff_trek_detail(trek_id):
     participants = Booking.query.filter_by(trek_id=trek.id, status="Booked").all()
     return render_template("staff/trek_detail.html", trek=trek, participants=participants)
 
-# user dashboard
+# Trekker dashboard showing summary stats, active bookings, and highlighted open trek options
 @app.route("/user/dashboard")
 @login_required
 def user_dashboard():
@@ -442,7 +467,7 @@ def user_dashboard():
         active_count=active_count,
     )
 
-# browse treks for user
+# Render searchable and filterable list of open treks, tracking user bookings to disable buttons
 @app.route("/user/treks")
 @login_required
 def user_treks():
@@ -464,6 +489,7 @@ def user_treks():
 
     treks = query.order_by(Trek.start_date.asc()).all()
 
+    # Track booked treks to disable book button
     my_trek_ids = {
         b.trek_id for b in Booking.query.filter_by(user_id=current_user.id, status="Booked").all()
     }
@@ -477,7 +503,7 @@ def user_treks():
         search=search,
     )
 
-# user trek detail
+# Show detailed trek page and check if the user has already booked this trek
 @app.route("/user/trek/<int:trek_id>")
 @login_required
 def user_trek_detail(trek_id):
@@ -490,7 +516,7 @@ def user_trek_detail(trek_id):
     ).first()
     return render_template("user/trek_detail.html", trek=trek, already_booked=already_booked)
 
-# book a trek
+# Validate slot availability, verify duplicate booking, reduce slots count, and save booking receipt
 @app.route("/user/book/<int:trek_id>", methods=["POST"])
 @login_required
 def user_book_trek(trek_id):
@@ -507,6 +533,7 @@ def user_book_trek(trek_id):
         flash("Sorry, this trek is fully booked.", "danger")
         return redirect(url_for("user_trek_detail", trek_id=trek.id))
 
+    # Reject request if the user has already booked this trek to avoid double booking
     existing = Booking.query.filter_by(
         user_id=current_user.id, trek_id=trek.id, status="Booked"
     ).first()
@@ -514,6 +541,7 @@ def user_book_trek(trek_id):
         flash("You have already booked this trek.", "info")
         return redirect(url_for("user_trek_detail", trek_id=trek.id))
 
+    # Create booking entry and decrement available slots on the trek model
     booking = Booking(user_id=current_user.id, trek_id=trek.id, status="Booked")
     trek.available_slots -= 1
     db.session.add(booking)
@@ -521,7 +549,7 @@ def user_book_trek(trek_id):
     flash(f"Trek '{trek.name}' booked successfully! Happy trekking.", "success")
     return redirect(url_for("user_bookings"))
 
-# view user bookings
+# List booking history for the current trekker showing active and cancelled reservations
 @app.route("/user/bookings")
 @login_required
 def user_bookings():
@@ -535,7 +563,7 @@ def user_bookings():
     )
     return render_template("user/bookings.html", bookings=bookings)
 
-# cancel booking
+# Cancel user booking, update reservation status, and restore available slot capacity to the trek
 @app.route("/user/bookings/<int:booking_id>/cancel", methods=["POST"])
 @login_required
 def user_cancel_booking(booking_id):
@@ -556,7 +584,7 @@ def user_cancel_booking(booking_id):
 
     return redirect(url_for("user_bookings"))
 
-# edit user profile
+# Handle profile updates, allowing users and staff to edit contact details and passwords
 @app.route("/user/profile", methods=["GET", "POST"])
 @login_required
 def user_profile():
@@ -575,7 +603,7 @@ def user_profile():
 
     return render_template("user/profile.html")
 
-# error handlers
+# Unified error handlers rendering friendly templates for 403, 404, and 500 HTTP status codes
 @app.errorhandler(403)
 def forbidden(e):
     return render_template("errors.html", code=403, message="You don't have permission to access this page."), 403
@@ -588,9 +616,11 @@ def not_found(e):
 def server_error(e):
     return render_template("errors.html", code=500, message="Something went wrong on our end."), 500
 
+# Seed database tables with initial records, including default admin, user, and staff test profiles
 def seed_database():
     db.create_all()
 
+    # Default admin user
     if not User.query.filter_by(role="admin").first():
         admin = User(
             name="System Admin",
@@ -603,6 +633,7 @@ def seed_database():
         admin.set_password("admin123")
         db.session.add(admin)
 
+    # Seed 5 users
     for i in range(1, 6):
         uname = f"user{i}"
         if not User.query.filter_by(username=uname).first():
@@ -617,6 +648,7 @@ def seed_database():
             user.set_password("user123")
             db.session.add(user)
 
+    # Seed 2 guides
     for i in range(1, 3):
         uname = f"guide{i}"
         if not User.query.filter_by(username=uname).first():
@@ -633,6 +665,7 @@ def seed_database():
 
     db.session.commit()
 
+    # Add default trekking itineraries to database if the treks table is currently empty
     if Trek.query.count() == 0:
         guide1 = User.query.filter_by(username="guide1").first()
         treks = [
@@ -682,8 +715,10 @@ def seed_database():
         db.session.add_all(treks)
         db.session.commit()
 
+# Create tables and run database seed logic automatically inside Flask application context on load
 with app.app_context():
     seed_database()
 
+# Run the Flask local development server in debug mode on port 5000
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

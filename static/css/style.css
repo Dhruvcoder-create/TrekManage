@@ -1,25 +1,28 @@
 :root {
+    color-scheme: dark;
     --bg-color: #0f172a;
     --panel-color: #1e293b;
     --border-color: #334155;
-    
+
     --text-primary: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
-    
+
     --primary-blue: #3b82f6;
     --primary-blue-hover: #60a5fa;
-    
+
     --color-green: #10b981;
     --color-red: #ef4444;
     --color-orange: #f59e0b;
     --color-purple: #a78bfa;
-    
+
     --card-radius: 8px;
     --transition-speed: 0.15s;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -37,7 +40,7 @@ main {
     flex: 1;
 }
 
-/* Navbar */
+/* Navbar style overrides: custom background color, border styles, and transition states for menu anchors */
 .navbar {
     background-color: #1e293b;
     border-bottom: 2px solid var(--border-color);
@@ -64,7 +67,7 @@ main {
     color: #fff !important;
 }
 
-/* User avatar & dropdown */
+/* User profile avatar style: circular design layout utilizing inline Flexbox for centered lettering alignments */
 .avatar-circle {
     width: 30px;
     height: 30px;
@@ -80,6 +83,13 @@ main {
 .avatar-circle-lg {
     width: 36px;
     height: 36px;
+}
+
+.table th,
+.table td {
+    background-color: transparent !important;
+    --bs-table-bg: transparent !important;
+    box-shadow: none !important;
 }
 
 .user-dropdown {
@@ -108,35 +118,84 @@ main {
     font-weight: 600;
 }
 
-/* Badges */
+/* Status badge styling: transparent colored backgrounds with distinct text accents mapped to workflow status states */
 .badge {
     border-radius: 4px;
     font-weight: 600;
     padding: .35em .6em;
 }
 
-.badge-status-Open      { background-color: rgba(16, 185, 129, 0.2); color: #34d399; }
-.badge-status-Closed    { background-color: rgba(239, 68, 68, 0.2); color: #f87171; }
-.badge-status-Pending   { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-.badge-status-Approved  { background-color: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-.badge-status-Completed { background-color: rgba(167, 139, 250, 0.2); color: #c084fc; }
-.badge-status-Booked    { background-color: rgba(16, 185, 129, 0.2); color: #34d399; }
-.badge-status-Cancelled { background-color: rgba(239, 68, 68, 0.2); color: #f87171; }
+.badge-status-Open {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
 
-.badge-diff-Easy     { background-color: rgba(16, 185, 129, 0.25); color: #34d399; }
-.badge-diff-Moderate { background-color: rgba(245, 158, 11, 0.25); color: #fbbf24; }
-.badge-diff-Hard     { background-color: rgba(239, 68, 68, 0.25); color: #f87171; }
+.badge-status-Closed {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.badge-status-Pending {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.badge-status-Approved {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+.badge-status-Completed {
+    background-color: rgba(167, 139, 250, 0.2);
+    color: #c084fc;
+}
+
+.badge-status-Booked {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.badge-status-Cancelled {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.badge-diff-Easy {
+    background-color: rgba(16, 185, 129, 0.25);
+    color: #34d399;
+}
+
+.badge-diff-Moderate {
+    background-color: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+}
+
+.badge-diff-Hard {
+    background-color: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
 
 .role-badge {
     font-size: .7rem;
     text-transform: uppercase;
 }
 
-.role-admin { background-color: rgba(239, 68, 68, 0.25); color: #f87171; }
-.role-staff { background-color: rgba(167, 139, 250, 0.25); color: #c084fc; }
-.role-user  { background-color: rgba(59, 130, 246, 0.25); color: #60a5fa; }
+.role-admin {
+    background-color: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
 
-/* Buttons */
+.role-staff {
+    background-color: rgba(167, 139, 250, 0.25);
+    color: #c084fc;
+}
+
+.role-user {
+    background-color: rgba(59, 130, 246, 0.25);
+    color: #60a5fa;
+}
+
+/* Custom button rules: includes interactive active scale animations and color transition hover effects */
 .btn-brand {
     background-color: var(--primary-blue);
     border: 1px solid var(--primary-blue);
@@ -187,7 +246,7 @@ main {
     color: #fff;
 }
 
-/* Cards */
+/* Card components: shadows, border colors, and translation transformations to raise cards during cursor hovers */
 .card {
     background-color: var(--panel-color);
     border: 2px solid var(--border-color);
@@ -230,7 +289,7 @@ main {
     border-bottom: 2px solid var(--primary-blue);
 }
 
-/* Stat Cards */
+/* Metrics panels: displays count stats with highlighted blue lettering on dark container panels */
 .stat-card {
     border-radius: var(--card-radius);
     padding: 1.5rem;
@@ -253,7 +312,7 @@ main {
     font-weight: 600;
 }
 
-/* Tables */
+/* Table container style overrides: ensures grid cells have transparent backgrounds to prevent Bootstrap overrides */
 .table-card {
     background-color: var(--panel-color);
     border: 2px solid var(--border-color);
@@ -264,6 +323,15 @@ main {
 
 .table {
     color: var(--text-primary);
+    --bs-table-bg: transparent !important;
+    background-color: transparent !important;
+}
+
+.table th,
+.table td {
+    background-color: transparent !important;
+    --bs-table-bg: transparent !important;
+    box-shadow: none !important;
 }
 
 .table thead th {
@@ -283,7 +351,7 @@ main {
     transition: background var(--transition-speed);
 }
 
-/* Page Header */
+/* Page title headers: sections separating the dashboard actions from main container views */
 .page-header {
     background-color: var(--panel-color);
     border-bottom: 2px solid var(--border-color);
@@ -307,7 +375,7 @@ main {
     margin-bottom: 1rem;
 }
 
-/* Forms */
+/* Custom form input controls: custom dark background coloring, borders, focus rings, and color schemes */
 .form-label {
     font-weight: 600;
     color: var(--text-secondary);
@@ -315,24 +383,31 @@ main {
     text-transform: uppercase;
 }
 
-.form-control, .form-select {
-    background-color: var(--bg-color);
-    color: var(--text-primary);
+.form-control,
+.form-select,
+select option,
+textarea {
+    background-color: var(--bg-color) !important;
+    color: var(--text-primary) !important;
     border-radius: var(--card-radius);
     border: 2px solid var(--border-color);
     padding: .6rem .9rem;
     transition: border-color var(--transition-speed);
+    color-scheme: dark !important;
 }
 
-.form-control:focus, .form-select:focus {
-    background-color: var(--bg-color);
-    color: #fff;
-    border-color: var(--primary-blue-hover);
-    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+.form-control:focus,
+.form-select:focus,
+textarea:focus {
+    background-color: var(--bg-color) !important;
+    color: #fff !important;
+    border-color: var(--primary-blue-hover) !important;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2) !important;
 }
 
-.form-control:disabled {
-    background-color: #0f172a;
+.form-control:disabled,
+textarea:disabled {
+    background-color: #0f172a !important;
     opacity: 0.5;
 }
 
@@ -348,7 +423,7 @@ main {
     border-radius: 0 8px 8px 0;
 }
 
-/* Auth forms centering */
+/* Authentication container: constraints login and signup forms within a centered card component layout */
 .auth-form-container {
     width: 100%;
     max-width: 440px;
@@ -359,8 +434,8 @@ main {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
 }
 
-/* Role toggle buttons */
-.btn-check:checked + .role-toggle-btn {
+/* Role toggle checkboxes: labels styled as custom buttons to select between Trekker and Guide roles */
+.btn-check:checked+.role-toggle-btn {
     background-color: var(--primary-blue);
     border-color: var(--primary-blue);
     color: #fff;
@@ -380,7 +455,7 @@ main {
     color: var(--primary-blue-hover);
 }
 
-/* Landing Page Hero */
+/* Landing page hero section: showcases custom diagonal background color gradients and stats layout grids */
 .hero {
     background: linear-gradient(135deg, #1e293b 0%, var(--bg-color) 100%);
     border-bottom: 2px solid var(--border-color);
@@ -416,14 +491,14 @@ main {
     text-transform: uppercase;
 }
 
-/* Empty State */
+/* Empty state indicator: displays centered placeholder message when lists have zero query results */
 .empty-state {
     text-align: center;
     padding: 3.5rem 1.5rem;
     color: var(--text-muted);
 }
 
-/* Error page */
+/* Error page dashboard: uses screen height calculations to align status code layouts vertically */
 .error-page {
     display: flex;
     align-items: center;
@@ -442,7 +517,7 @@ main {
     font-size: 3rem;
 }
 
-/* Slot Bar */
+/* Slot utilization indicator: customized slider representing filled vs vacant slots remaining for booking */
 .slot-bar {
     height: 8px;
     border-radius: 4px;
@@ -460,26 +535,45 @@ main {
     background-color: var(--color-red);
 }
 
-/* Flash alerts */
+/* Alert notifications: custom borders and semi-transparent backgrounds matching Bootstrap flash alerts classes */
 .alert {
     border-radius: var(--card-radius);
     border: 2px solid;
     font-weight: 600;
 }
 
-.alert-success { background-color: rgba(16, 185, 129, 0.1); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
-.alert-danger  { background-color: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
-.alert-warning { background-color: rgba(245, 158, 11, 0.1); color: #fbbf24; border-color: rgba(245, 158, 11, 0.2); }
-.alert-info    { background-color: rgba(59, 130, 246, 0.1); color: #60a5fa; border-color: rgba(59, 130, 246, 0.2); }
+.alert-success {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.2);
+}
 
-/* Footer */
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+.alert-warning {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+.alert-info {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+/* Sticky footer configuration: aligns copyright details and metadata information cleanly at bottom of layout */
 footer.footer {
     background-color: #1e293b;
     border-top: 2px solid var(--border-color);
     color: var(--text-muted);
 }
 
-/* User Welcome Banner */
+/* Personalized header greetings: container for displaying the welcome banner at top of dashboard views */
 .user-welcome-banner {
     background-color: var(--panel-color);
     border-bottom: 2px solid var(--border-color);
@@ -493,15 +587,36 @@ footer.footer {
     color: var(--text-primary);
 }
 
-/* Helper utilities */
-.fw-600 { font-weight: 600; }
-.fw-700 { font-weight: 700; }
-.text-forest { color: #34d399; }
-.text-clay   { color: var(--primary-blue-hover); }
-.text-clay-dark { color: var(--primary-blue); }
-.bg-sand     { background-color: var(--bg-color); }
-.min-w-0     { min-width: 0; }
-/* Feature Cards */
+/* Helper class rules: provides layout shortcuts for text colors, backgrounds, and element widths */
+.fw-600 {
+    font-weight: 600;
+}
+
+.fw-700 {
+    font-weight: 700;
+}
+
+.text-forest {
+    color: #34d399;
+}
+
+.text-clay {
+    color: var(--primary-blue-hover);
+}
+
+.text-clay-dark {
+    color: var(--primary-blue);
+}
+
+.bg-sand {
+    background-color: var(--bg-color);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Feature metrics card: highlights system information boxes on the landing page layout */
 .feature-card {
     background-color: var(--panel-color);
     border: 2px solid var(--border-color);
@@ -517,7 +632,7 @@ footer.footer {
     color: #ffffff !important;
 }
 
-/* Dashboard Text Visibility Overrides */
+/* Typography visibility hacks: enforces maximum text contrast by overriding child components text color settings */
 .card,
 .card-body,
 .table-card,
@@ -543,11 +658,32 @@ main a:not(.btn):not(.badge) {
 }
 
 @media (max-width: 767.98px) {
-    .hero { padding: 3rem 0; text-align: center; }
-    .hero h1 { font-size: 2rem; }
-    .hero-stats { justify-content: center; }
-    .page-header { padding: 1.25rem 0; }
-    .stat-card { padding: 1.1rem; }
-    .stat-value { font-size: 1.5rem; }
-    .error-code { font-size: 4rem; }
+    .hero {
+        padding: 3rem 0;
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: 2rem;
+    }
+
+    .hero-stats {
+        justify-content: center;
+    }
+
+    .page-header {
+        padding: 1.25rem 0;
+    }
+
+    .stat-card {
+        padding: 1.1rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .error-code {
+        font-size: 4rem;
+    }
 }

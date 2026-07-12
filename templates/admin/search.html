@@ -1,7 +1,9 @@
+{# Universal search utility page allowing administrators to execute case-insensitive search queries across multiple database tables simultaneously #}
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
 
+{# Section header explaining search capabilities and listing queryable attributes like email or username #}
 <div class="page-header">
     <div class="container">
         <h2>Search Records</h2>
@@ -11,6 +13,7 @@
 
 <div class="container">
 
+    {# GET request search form submitting text keywords as query string parameter attributes to the backend #}
     <form method="GET" class="table-card mb-4">
         <div class="d-flex gap-2 flex-wrap align-items-center">
             <div class="input-group" style="max-width:480px;">
@@ -21,6 +24,7 @@
             <button type="submit" class="btn btn-brand px-4">
                 Search
             </button>
+            {# Navigation anchor resetting search query string attributes to return to base search layout state #}
             {% if query %}
             <a href="{{ url_for('admin_search') }}" class="btn btn-outline-brand">
                 Clear
@@ -29,6 +33,7 @@
         </div>
     </form>
 
+    {# Render results section conditionally if active search query terms exist in the current request parameters #}
     {% if query %}
         <p class="text-muted small mb-3">
             Showing results for <strong>"{{ query }}"</strong>:
@@ -37,6 +42,7 @@
 
         <div class="row g-4">
 
+            {# Left results column loop displaying matched trek entities retrieved during query matching operations #}
             <div class="col-lg-4">
                 <div class="table-card h-100">
                     <h6 class="section-title mb-3">
@@ -62,6 +68,7 @@
                 </div>
             </div>
 
+            {# Middle column rendering matching guide staff accounts and indicating their system approval status states #}
             <div class="col-lg-4">
                 <div class="table-card h-100">
                     <h6 class="section-title mb-3">
@@ -90,6 +97,7 @@
                 </div>
             </div>
 
+            {# Right column rendering matching trekker user accounts and displaying their active vs blacklisted status states #}
             <div class="col-lg-4">
                 <div class="table-card h-100">
                     <h6 class="section-title mb-3">
@@ -118,6 +126,7 @@
 
         </div>
 
+    {# Placeholder block shown when the administrator has not entered search query parameters yet #}
     {% else %}
     <div class="empty-state">
         <h6>Search for records</h6>

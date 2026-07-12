@@ -1,134 +1,193 @@
+{# Landing page view for unauthenticated visitors showing introductory banners, application statistics, and open treks #}
 {% extends "base.html" %}
 {% block title %}TrekManage{% endblock %}
+
 {% block content %}
 
+{# Hero banner providing registration and login call-to-actions to manage site navigation #}
 <section class="hero">
     <div class="container">
         <div class="row align-items-center">
+
             <div class="col-lg-7">
-                <span class="badge bg-white text-forest mb-3 px-3 py-2 fw-600" style="font-size:0.8rem;">
-                    Trekking Management Platform
+                <span class="badge bg-white text-forest mb-3">
+                    Trekking Management System
                 </span>
-                <h1>Manage every trek, staff, and booking in one place.</h1>
-                <p class="lead mt-2">
-                    TrekManage helps adventure organizations coordinate trek approvals,
-                    assign staff, and track bookings — without spreadsheets or phone calls.
+
+                <h1>Manage Treks with Ease</h1>
+
+                <p class="lead">
+                    Manage treks, assign staff, and book trekking events through a simple
+                    web application.
                 </p>
-                <div class="d-flex gap-2 flex-wrap mt-4">
-                    <a href="{{ url_for('register') }}" class="btn btn-brand btn-lg px-4">
-                        Get Started Free
+
+                <div class="d-flex gap-2 mt-4 flex-wrap">
+                    <a href="{{ url_for('register') }}" class="btn btn-brand btn-lg">
+                        Register
                     </a>
-                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4">
-                        Log In
+
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        Login
                     </a>
                 </div>
-                <div class="hero-stats">
+
+                {# Statistics panel showing calculated lengths of open treks list and default user roles #}
+                <div class="hero-stats mt-4">
                     <div>
-                        <div class="stat-num">{{ open_treks|length }}+</div>
+                        <div class="stat-num">{{ open_treks|length }}</div>
                         <div class="stat-label">Open Treks</div>
                     </div>
+
                     <div>
-                        <div class="stat-num">Zero</div>
-                        <div class="stat-label">Overbooking</div>
+                        <div class="stat-num">0</div>
+                        <div class="stat-label">Overbookings</div>
                     </div>
+
                     <div>
                         <div class="stat-num">3</div>
-                        <div class="stat-label">Role Portals</div>
+                        <div class="stat-label">User Roles</div>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-5 d-none d-lg-flex justify-content-center">
-                <div class="hero-visual" style="font-size: 8rem;"></div>
+
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-visual"></div>
             </div>
+
         </div>
     </div>
 </section>
 
+{# Trek list catalog showing current open expeditions that guests can browse before logging in #}
 <div class="container my-5">
-    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
         <div>
-            <h2 class="section-title mb-1">Currently Open Treks</h2>
-            <p class="text-muted mb-0 small">Browse available adventures — log in to book your spot.</p>
+            <h2 class="section-title">Available Treks</h2>
+            <p class="text-muted">Login to book your preferred trek.</p>
         </div>
+
         <a href="{{ url_for('login') }}" class="btn btn-outline-brand">
-            Log in to book
+            Login to Book
         </a>
     </div>
 
+    {# Jinja conditional checking open_treks list presence to switch between grid and fallback view #}
     {% if open_treks %}
+
     <div class="row g-4">
+
+        {# Jinja loop iterating over open_treks collection to render individual card components for treks #}
         {% for trek in open_treks %}
+
         <div class="col-md-6 col-lg-4">
+
             <div class="card trek-card h-100">
-                <div class="trek-banner trek-banner-{{ trek.difficulty|lower }}">
-                </div>
+
+                {# Difficulty badges mapping database difficulty string values directly to specific style class suffixes #}
+                <div class="trek-banner trek-banner-{{ trek.difficulty|lower }}"></div>
+
                 <div class="card-body">
+
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h5 class="card-title mb-0 fw-600" style="font-size:1rem;">{{ trek.name }}</h5>
-                        <span class="badge badge-diff-{{ trek.difficulty }} ms-2 flex-shrink-0">{{ trek.difficulty }}</span>
+
+                        <h5 class="card-title">
+                            {{ trek.name }}
+                        </h5>
+
+                        <span class="badge badge-diff-{{ trek.difficulty }}">
+                            {{ trek.difficulty }}
+                        </span>
+
                     </div>
-                    <p class="text-muted small mb-2">
+
+                    <p class="text-muted small">
                         {{ trek.location }} &middot; {{ trek.duration }} days
                     </p>
-                    <p class="small text-muted mb-3" style="line-height:1.5;">
-                        {{ (trek.description or '')[:90] }}{% if trek.description and trek.description|length > 90 %}…{% endif %}
+
+                    {# String slice limiting description length to ninety characters for uniform grid card height alignments #}
+                    <p class="small text-muted">
+                        {{ (trek.description or '')[:90] }}
+                        {% if trek.description and trek.description|length > 90 %}...{% endif %}
                     </p>
-                    <hr class="my-2">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-600 text-forest" style="font-size:1.05rem;">
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+
+                        <span class="fw-bold text-forest">
                             ₹{{ "%.0f"|format(trek.price) }}
                         </span>
+
                         <span class="small text-muted">
                             {{ trek.available_slots }} slots left
                         </span>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
+
         {% endfor %}
+
     </div>
+
+    {# Fallback block displayed when no treks are currently set to status Open #}
     {% else %}
+
     <div class="empty-state">
-        <h6>No open treks right now</h6>
-        <p>New adventures are added regularly — check back soon!</p>
+        <h5>No Treks Available</h5>
+        <p>There are currently no open treks.</p>
     </div>
+
     {% endif %}
+
 </div>
 
+{# Informational panels highlighting role-based dashboards for administrator, guide staff, and trekker user profiles #}
 <div class="container mb-5">
+
     <div class="text-center mb-4">
-        <h2 class="section-title">One platform, three portals</h2>
-        <p class="text-muted">Designed for admins, trek staff, and trekkers.</p>
+        <h2 class="section-title">System Features</h2>
+        <p class="text-muted">
+            Separate portals for Admin, Staff and Users.
+        </p>
     </div>
+
     <div class="row g-4">
+
         <div class="col-md-4">
             <div class="feature-card">
-                <h5 class="fw-600">Admin Control</h5>
+                <h5>Admin</h5>
                 <p class="text-muted small mb-0">
-                    Approve staff, assign treks, manage users, and monitor all bookings
-                    from a single dashboard.
+                    Manage treks, users, staff approvals and bookings from one dashboard.
                 </p>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="feature-card">
-                <h5 class="fw-600">Staff Coordination</h5>
+                <h5>Staff</h5>
                 <p class="text-muted small mb-0">
-                    Trek staff update slot counts and trek status in real time, keeping
-                    every participant informed.
+                    View assigned treks, update trek status and manage participants.
                 </p>
             </div>
         </div>
+
         <div class="col-md-4">
             <div class="feature-card">
-                <h5 class="fw-600">Effortless Booking</h5>
+                <h5>User</h5>
                 <p class="text-muted small mb-0">
-                    Trekkers search, filter by difficulty and location, and book in seconds.
-                    The system prevents overbooking automatically.
+                    Browse treks, make bookings and view trekking history.
                 </p>
             </div>
         </div>
+
     </div>
+
 </div>
 
 {% endblock %}

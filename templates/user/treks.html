@@ -1,7 +1,9 @@
+{# Trekker browse view enabling users to search, filter, and book available open trekking expeditions #}
 {% extends "base.html" %}
 {% block title %}Browse Treks{% endblock %}
 {% block content %}
 
+{# Header displaying section title and brief instructions to guide search filters usage #}
 <div class="page-header">
     <div class="container">
         <h2>Browse Open Treks</h2>
@@ -11,6 +13,7 @@
 
 <div class="container">
 
+    {# GET request filter form sending search, location, and difficulty parameters to the trekker treks route handler #}
     <form method="GET" class="table-card mb-4">
         <div class="row g-2 align-items-end">
             <div class="col-md-4">
@@ -36,6 +39,7 @@
                 <button type="submit" class="btn btn-brand flex-fill">
                     Filter
                 </button>
+                {# Reset link that clears all filter query parameters from user's current URL #}
                 {% if search or location or difficulty %}
                 <a href="{{ url_for('user_treks') }}" class="btn btn-outline-brand">
                     Clear
@@ -45,6 +49,7 @@
         </div>
     </form>
 
+    {# Display active filter indicators conditionally when search, location, or difficulty parameters exist #}
     {% if search or location or difficulty %}
     <div class="d-flex gap-2 flex-wrap mb-3">
         {% if search %}
@@ -59,12 +64,14 @@
     </div>
     {% endif %}
 
+    {# Shows result count indicating how many treks matched the queried search parameters #}
     {% if treks %}
     <p class="text-muted small mb-3">
         {{ treks|length }} trek{{ 's' if treks|length != 1 else '' }} found
     </p>
     {% endif %}
 
+    {# Render grid container by looping through matching open treks passed by backend route controller #}
     {% if treks %}
     <div class="row g-4">
         {% for trek in treks %}
@@ -99,6 +106,7 @@
                         </span>
                     </div>
 
+                    {# Disable booking controls conditionally if the trek ID matches user booked treks list values #}
                     <div class="mt-auto">
                         {% if trek.id in my_trek_ids %}
                             <button class="btn btn-outline-brand w-100" disabled>
@@ -117,6 +125,7 @@
         {% endfor %}
     </div>
 
+    {# Empty state container displayed when search query parameters yield zero matching database results #}
     {% else %}
     <div class="empty-state">
         <h6>No treks found</h6>

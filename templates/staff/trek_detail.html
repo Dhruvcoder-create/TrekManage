@@ -1,7 +1,9 @@
+{# Guide supervisor detail view allowing guides to edit trek capacity slots, status values, and review registered trekkers list #}
 {% extends "base.html" %}
 {% block title %}{{ trek.name }}{% endblock %}
 {% block content %}
 
+{# Section header displaying trek name, location, difficulty level badge, and duration in days #}
 <div class="page-header">
     <div class="container">
         <h2>{{ trek.name }}</h2>
@@ -18,12 +20,14 @@
 <div class="container pb-4">
     <div class="row g-4">
 
+        {# Update form POSTing slot capacity changes and status updates back to the staff supervisor controller route #}
         <div class="col-lg-5">
             <div class="table-card">
                 <h5 class="section-title mb-3">Update Trek</h5>
                 <form method="POST">
                     <div class="mb-3">
                         <label class="form-label" for="total_slots">Total Slots</label>
+                        {# Force validation bound using min attribute so capacity cannot drop below current booked counts #}
                         <input type="number"
                                min="{{ trek.total_slots - trek.available_slots }}"
                                class="form-control"
@@ -50,6 +54,7 @@
                 </form>
 
                 <hr class="my-3">
+                {# Stat cards grid rendering numeric values for available slots, booked slots, and total slot capacities #}
                 <div class="row text-center g-2">
                     <div class="col-4">
                         <div class="fw-700 fs-5 text-forest">{{ trek.available_slots }}</div>
@@ -64,20 +69,17 @@
                         <div class="small text-muted">Total</div>
                     </div>
                 </div>
-                {% set pct = (trek.booked_count / trek.total_slots * 100)|int if trek.total_slots > 0 else 0 %}
-                <div class="slot-bar mt-2">
-                    <div class="slot-bar-fill {% if pct >= 80 %}low{% endif %}" style="width:{{ pct }}%;"></div>
-                </div>
-                <div class="text-muted small text-end mt-1">{{ pct }}% filled</div>
             </div>
         </div>
 
+        {# Roster list mapping all trekker reservations made for the current staff guide trek instance #}
         <div class="col-lg-7">
             <div class="table-card">
                 <h5 class="section-title mb-3">
                     Registered Participants
                     <span class="badge bg-light text-dark border ms-1">{{ participants|length }}</span>
                 </h5>
+                {# Conditional check rendering participants table when the bookings collection contains registered customer objects #}
                 {% if participants %}
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -89,6 +91,7 @@
                             </tr>
                         </thead>
                         <tbody>
+                        {# Iterate over registered booking records and display customer profiles retrieved from database relationship #}
                         {% for p in participants %}
                         <tr>
                             <td>
@@ -106,6 +109,7 @@
                         </tbody>
                     </table>
                 </div>
+                {# Alternative container layout displayed dynamically when zero users have reserved spots on this trek #}
                 {% else %}
                 <div class="empty-state py-4">
                     <p>No participants have booked this trek yet.</p>

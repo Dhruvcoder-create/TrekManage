@@ -1,7 +1,9 @@
+{# Trekker home dashboard panel rendering user session stats, recent reservations checklist, and recommended open treks #}
 {% extends "base.html" %}
 {% block title %}My Dashboard{% endblock %}
 {% block content %}
 
+{# Header welcoming the authenticated user by displaying the current_user object name property dynamically #}
 <div class="user-welcome-banner">
     <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
@@ -18,6 +20,7 @@
 
 <div class="container pb-4">
 
+    {# Stats row displaying the user's active bookings count and the count of available treks #}
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="stat-card">
@@ -43,6 +46,7 @@
 
     <div class="row g-4">
 
+        {# Table card display container for showing recent reservations made by the authenticated user #}
         <div class="col-lg-6">
             <div class="table-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -50,6 +54,7 @@
                     <a href="{{ url_for('user_bookings') }}" class="btn btn-sm btn-outline-brand">View All</a>
                 </div>
                 {% if my_bookings %}
+                    {# Jinja loop iterating over user-specific recent bookings to render receipt rows and status labels #}
                     {% for b in my_bookings %}
                     <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                         <div class="d-flex align-items-center gap-2">
@@ -71,6 +76,7 @@
             </div>
         </div>
 
+        {# Display panel highlighting open treks that are available for reservation immediately #}
         <div class="col-lg-6">
             <div class="table-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -78,6 +84,7 @@
                     <a href="{{ url_for('user_treks') }}" class="btn btn-sm btn-outline-brand">See All</a>
                 </div>
                 {% if open_treks %}
+                    {# Loop generating row items for featured open treks with quick action navigation buttons #}
                     {% for t in open_treks %}
                     <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                         <div>

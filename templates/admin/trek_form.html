@@ -1,7 +1,9 @@
+{# Shared form template supporting both trek creation and trek details updates by detecting trek context object #}
 {% extends "base.html" %}
 {% block title %}{{ 'Edit' if trek else 'New' }} Trek{% endblock %}
 {% block content %}
 
+{# Form headers dynamically changing labels based on whether the trek variable is defined in context #}
 <div class="page-header">
     <div class="container">
         <h2>
@@ -15,6 +17,7 @@
     <div class="table-card" style="max-width:780px;">
         <form method="POST">
 
+            {# Text input group capturing base parameters of the trek route such as name, location, and description #}
             <h6 class="section-title mb-3 pb-2 border-bottom">
                 Basic Information
             </h6>
@@ -36,9 +39,10 @@
             <div class="mb-3">
                 <label class="form-label" for="description">Description</label>
                 <textarea class="form-control" id="description" name="description" rows="3"
-                          placeholder="Describe the trek route, highlights, and what participants can expect...">{{ trek.description if trek else form.get('description', '') }}</textarea>
+                           placeholder="Describe the trek route, highlights, and what participants can expect...">{{ trek.description if trek else form.get('description', '') }}</textarea>
             </div>
 
+            {# Input controls capturing route specifications including dropdown select options for difficulty levels and duration integer attributes #}
             <h6 class="section-title mb-3 pb-2 border-bottom mt-4">
                 Trek Details
             </h6>
@@ -68,6 +72,7 @@
                 </div>
             </div>
 
+            {# Capture date bounds and capacity integers using HTML5 date pickers and numeric inputs respectively #}
             <h6 class="section-title mb-3 pb-2 border-bottom mt-4">
                 Slots & Schedule
             </h6>
@@ -77,6 +82,7 @@
                     <input type="number" min="1" class="form-control" id="total_slots" name="total_slots" required
                            placeholder="e.g. 20"
                            value="{{ trek.total_slots if trek else form.get('total_slots', '') }}">
+                    {# Conditional block displaying calculated statistics of booked slots when modifying existing trek instances #}
                     {% if trek %}
                     <div class="form-text">
                         Currently booked: <strong>{{ trek.total_slots - trek.available_slots }}</strong>
@@ -95,6 +101,7 @@
                 </div>
             </div>
 
+            {# Guide staff selector dynamically populated from the active staff list retrieved from the database context #}
             <h6 class="section-title mb-3 pb-2 border-bottom mt-4">
                 Staff Assignment
             </h6>
@@ -110,6 +117,7 @@
                         {% endfor %}
                     </select>
                 </div>
+                {# Workflow status selector displayed exclusively during edit operations to transition treks across workflow status levels #}
                 {% if trek %}
                 <div class="col-md-6 mb-3">
                     <label class="form-label" for="status">Trek Status</label>

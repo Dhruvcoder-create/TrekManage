@@ -1,7 +1,9 @@
+{# Detailed trek route description page presenting duration specs, location parameters, and booking submission button controls #}
 {% extends "base.html" %}
 {% block title %}{{ trek.name }}{% endblock %}
 {% block content %}
 
+{# Page header section rendering current trek difficulty states and workflow status labels #}
 <div class="page-header">
     <div class="container">
         <div class="d-flex gap-2 align-items-center flex-wrap">
@@ -16,6 +18,7 @@
 <div class="container">
     <div class="row g-4">
 
+        {# Left layout column containing trek description and datetime parameters retrieved from trek entity properties #}
         <div class="col-lg-8">
             <div class="table-card">
                 <div class="trek-banner trek-banner-{{ trek.difficulty|lower }} mb-4"
@@ -29,6 +32,7 @@
 
                 <hr>
 
+                {# Row grid containing quick info card panels for trek duration, per person pricing, and start/end dates #}
                 <div class="row g-3 mt-1">
                     <div class="col-6 col-md-3 text-center">
                         <div class="bg-sand rounded p-3">
@@ -60,6 +64,7 @@
 
                 <hr class="mt-3">
 
+                {# Traverses many-to-one staff relationship to display the assigned guide profile name or default unassigned text #}
                 <div class="d-flex align-items-center gap-2 mt-3">
                     <span class="small text-muted">Trek Guide:</span>
                     <span class="fw-600 small">{{ trek.staff.name if trek.staff else 'To be assigned' }}</span>
@@ -67,6 +72,7 @@
             </div>
         </div>
 
+        {# Sidebar widget showing vacancy slot metrics and handling booking submissions conditionally based on availability #}
         <div class="col-lg-4">
             <div class="table-card text-center" style="position:sticky;top:80px;">
                 <h5 class="section-title mb-3">Book Your Spot</h5>
@@ -78,6 +84,7 @@
 
                 <p class="small text-muted mb-4">{{ trek.total_slots - trek.available_slots }} of {{ trek.total_slots }} slots filled</p>
 
+                {# Conditional logic check displaying success alerts, warning notifications, disabled controls, or active book forms #}
                 {% if already_booked %}
                     <div class="alert alert-success py-2 small">
                         You've already booked this trek!

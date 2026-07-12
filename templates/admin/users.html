@@ -1,7 +1,9 @@
+{# Administrator trekker accounts management console displaying registered customers and support options to toggle active access permissions #}
 {% extends "base.html" %}
 {% block title %}Manage Trekkers{% endblock %}
 {% block content %}
 
+{# Title section displaying header information details for the trekker accounts index #}
 <div class="page-header">
     <div class="container">
         <h2>Manage Trekkers</h2>
@@ -11,6 +13,7 @@
 
 <div class="container">
     <div class="table-card">
+        {# Conditional check rendering table layout only when database users list variable contains user records #}
         {% if users %}
         <div class="table-responsive">
             <table class="table align-middle mb-0">
@@ -25,6 +28,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                {# Jinja loop iterating over trekker list variable passed from route handler context parameters #}
                 {% for u in users %}
                 <tr>
                     <td>
@@ -36,6 +40,7 @@
                         <div class="text-muted">{{ u.phone or '—' }}</div>
                     </td>
                     <td>
+                        {# Render total booking counts made by traversing the user-bookings relationship property defined in models #}
                         <span class="badge bg-light text-dark border">
                             {{ u.bookings|length }}
                         </span>
@@ -44,6 +49,7 @@
                         {{ u.created_at.strftime('%d %b %Y') }}
                     </td>
                     <td>
+                        {# Conditional logic rendering distinct status labels based on is_blacklisted boolean value #}
                         {% if u.is_blacklisted %}
                             <span class="badge bg-danger">Blacklisted</span>
                         {% else %}
@@ -51,6 +57,7 @@
                         {% endif %}
                     </td>
                     <td>
+                        {# Toggle form submitting POST requests to blacklist route containing referrers context redirection values #}
                         <form method="POST" action="{{ url_for('admin_toggle_blacklist', user_id=u.id) }}">
                             <input type="hidden" name="next" value="{{ url_for('admin_users') }}">
                             <button type="submit"
@@ -64,6 +71,7 @@
                 </tbody>
             </table>
         </div>
+        {# Alternative container layout displayed dynamically when no users have signed up yet #}
         {% else %}
         <div class="empty-state">
             <h6>No trekkers registered yet</h6>

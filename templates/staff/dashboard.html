@@ -1,7 +1,9 @@
+{# Landing dashboard panel for authenticated staff guides displaying statistics and assigned trek routes #}
 {% extends "base.html" %}
 {% block title %}Staff Dashboard{% endblock %}
 {% block content %}
 
+{# Section header welcoming the authenticated guide user and linking to profile settings #}
 <div class="page-header">
     <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
@@ -16,6 +18,7 @@
 
 <div class="container pb-4">
 
+    {# Render metrics blocks conditionally only if the guide has treks assigned in the database #}
     {% if treks %}
 
     <div class="row g-3 mb-4">
@@ -26,6 +29,7 @@
             </div>
         </div>
         <div class="col-6 col-md-3">
+            {# Jinja filter calculating the count of treks set to Open state in the treks collection #}
             {% set open_count = treks | selectattr('status', 'equalto', 'Open') | list | length %}
             <div class="stat-card text-center py-3">
                 <div class="stat-value text-success">{{ open_count }}</div>
@@ -33,6 +37,7 @@
             </div>
         </div>
         <div class="col-6 col-md-3">
+            {# Sum up total participant bookings using Jinja sum filter targeting booked_count properties #}
             {% set total_participants = treks | sum(attribute='booked_count') %}
             <div class="stat-card text-center py-3">
                 <div class="stat-value">{{ total_participants }}</div>
@@ -40,6 +45,7 @@
             </div>
         </div>
         <div class="col-6 col-md-3">
+            {# Sum up total slot capacities across all assigned treks using sum filters #}
             {% set total_slots = treks | sum(attribute='total_slots') %}
             <div class="stat-card text-center py-3">
                 <div class="stat-value">{{ total_slots }}</div>
@@ -48,8 +54,10 @@
         </div>
     </div>
 
+    {# Grid listing container looping through treks assigned to the authenticated guide #}
     <div class="row g-4">
         {% for trek in treks %}
+        {# Calculate slot fill ratios to dynamically style fill meters and alert banners #}
         {% set pct_booked = (trek.booked_count / trek.total_slots * 100)|int if trek.total_slots > 0 else 0 %}
         <div class="col-md-6 col-lg-4">
             <div class="card trek-card h-100">
@@ -73,6 +81,7 @@
                         <span class="text-muted">Participants</span>
                         <span class="fw-600">{{ trek.booked_count }}/{{ trek.total_slots }}</span>
                     </div>
+                    {# Display slot indicators dynamically reflecting percentage capacity parameters of the trek route #}
                     <div class="slot-bar mb-3">
                         <div class="slot-bar-fill {% if pct_booked >= 80 %}low{% endif %}"
                              style="width:{{ pct_booked }}%;"></div>
@@ -87,6 +96,7 @@
         {% endfor %}
     </div>
 
+    {# Fallback container rendered when the staff guide has zero assigned trek records #}
     {% else %}
     <div class="empty-state" style="padding: 5rem 1.5rem;">
         <h5>No treks assigned yet</h5>
